@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: prueba
+      MYSQL_USER: usuario
+      MYSQL_PASSWORD: password123
+    volumes:
+      - datos_mysql:/var/lib/mysql
+    networks:
+      - appnet
+
+  backend:
+    image: node:18
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    command: sh -c "npm install && node app.js"
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: db
+      DB_USER: usuario
+      DB_PASSWORD: password123
+      DB_NAME: prueba
+    depends_on:
+      - db
+    networks:
+      - appnet
+
+  adminer:
+    image: adminer
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    networks:
+      - appnet
+
+volumes:
+  datos_mysql:
+
+networks:
+  appnet:
